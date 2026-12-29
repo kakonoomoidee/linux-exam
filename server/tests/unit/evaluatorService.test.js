@@ -122,6 +122,13 @@ describe('evaluateCommandAgainstQuestions', () => {
     expect(evaluateCommandAgainstQuestions('ls', 0, [])).toBeNull();
   });
 
+  test('find may exit 1 (unreadable system folders), but no other failure scores', () => {
+    const find = q({ accepted_patterns: JSON.stringify(['^find / -name passwd$']) });
+    expect(evaluateCommandAgainstQuestions('find / -name passwd', 1, [find])).not.toBeNull();
+    expect(evaluateCommandAgainstQuestions('find / -name passwd', 127, [find])).toBeNull();
+    expect(evaluateCommandAgainstQuestions('ls', 1, [q()])).toBeNull();
+  });
+
   test('no candidate matches (all already solved / filtered out) -> null', () => {
     expect(evaluateCommandAgainstQuestions('whoami', 0, [q()])).toBeNull();
   });

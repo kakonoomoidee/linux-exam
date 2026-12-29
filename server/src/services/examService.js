@@ -49,6 +49,19 @@ async function endSessionExam(sessionId) {
   await Session.markEnded(sessionId);
 }
 
+/** A failed setup must not keep the student out of the exam; staff can still correct that question. */
+async function prepareQuestions(participantId) {
+  const participant = await Session.getParticipant(participantId);
+  const questions = await Question.listForParticipant(participant);
+  for (const q of questions.filter((row) => row.setup_script)) {
+    try {
+      await containerService.runSetupScript(participant.container_id, q.setup_script);
+    } catch (err) {
+      console.error(`[examService] setup failed for participant ${participant.id} Q${q.id}`, err.message);
+    }
+  }
+}
+
 /**
  * Provisioning is lazy per-student: "Start" only flips the session to running
  * and reveals the join code (see startSession). A container is provisioned when
@@ -58,6 +71,7 @@ async function endSessionExam(sessionId) {
 async function provisionOne(participant, session) {
   if (!participant.question_ids) await questionPickService.assignForSession(session); // added after Start
   const updated = await containerService.provisionParticipant(participant, session.duration_minutes);
+  if (updated.container_status === 'active') await prepareQuestions(updated.id);
   if (updated.container_status === 'active') {
     ensureSessionTimer(session); // self-heals if the session timer was lost to a restart
     emitToParticipant(updated.session_token, 'exam:ready', {
