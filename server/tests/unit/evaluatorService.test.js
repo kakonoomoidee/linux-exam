@@ -40,6 +40,11 @@ describe('normalizeCommand', () => {
     expect(normalizeCommand('cat ./dir/./file')).toBe('cat dir/file');
   });
 
+  test('keeps ../ because it is another directory', () => {
+    expect(normalizeCommand('cd ../')).toBe('cd ../');
+    expect(normalizeCommand('ls ../../etc')).toBe('ls ../../etc');
+  });
+
   test('is a no-op for an already-clean command', () => {
     expect(normalizeCommand('ls -la')).toBe('ls -la');
   });
