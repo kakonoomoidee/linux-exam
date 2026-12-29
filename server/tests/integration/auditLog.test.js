@@ -8,12 +8,23 @@ useTestDb();
 const app = buildApp();
 const as = (u) => ({ Authorization: `Bearer ${u.token}` });
 
+// Login audit rows are written fire-and-forget after the response is sent, so
+// poll for the row instead of reading once (a single read was flaky).
+async function loginRow(timeoutMs = 2000) {
+  const end = Date.now() + timeoutMs;
+  for (;;) {
+    const row = await db.get(`SELECT * FROM audit_logs WHERE action = 'login'`);
+    if (row || Date.now() > end) return row;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
 describe('audit: login events (success only)', () => {
   test('student login writes a login row', async () => {
     await createStudent({ nim: 'e1', password: 'e1pass123' });
     await request(app).post('/api/auth/login/student').send({ nim: 'e1', password: 'e1pass123' }).expect(200);
 
-    const row = await db.get(`SELECT * FROM audit_logs WHERE action = 'login'`);
+    const row = await loginRow();
     expect(row.actor_type).toBe('student');
     expect(row.metadata.role).toBe('student');
   });
@@ -22,7 +33,7 @@ describe('audit: login events (success only)', () => {
     const admin = await createAdmin({ nim: 'boss', password: 'bosspass1' });
     await request(app).post('/api/auth/login/admin').send({ nim: 'boss', password: 'bosspass1' }).expect(200);
 
-    const row = await db.get(`SELECT * FROM audit_logs WHERE action = 'login'`);
+    const row = await loginRow();
     expect(row.actor_type).toBe('staff');
     expect(row.actor_id).toBe(admin.id);
   });
