@@ -44,7 +44,7 @@ function questionStats(analyses) {
 const questionRef = (q) => ({
   questionId: q.id,
   variantIndex: q.variant_index,
-  orderIndex: q.order_index,
+  orderIndex: q.bank_order_index ?? q.order_index, // same question, other number per student
   storyText: q.story_text,
   storyTextEn: q.story_text_en,
 });

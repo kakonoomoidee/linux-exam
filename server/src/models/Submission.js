@@ -35,7 +35,7 @@ const CommandLog = {
   listForSession(sessionId) {
     return db.all(
       `SELECT cl.id, cl.raw_command, cl.exit_code, cl.created_at,
-              cl.question_id, q.order_index AS question_order,
+              cl.question_id, COALESCE(array_position(sp.question_ids, q.id), q.order_index) AS question_order,
               cl.participant_id, u.nim, u.name, u.kelas,
               (sub.matched_command_log_id = cl.id) AS is_match
        FROM command_logs cl
@@ -146,12 +146,13 @@ const Submission = {
 
   listForParticipant(participantId) {
     return db.all(
-      `SELECT s.*, q.order_index, q.story_text, q.story_text_en, q.point, q.level,
+      `SELECT s.*, COALESCE(array_position(sp.question_ids, q.id), q.order_index) AS order_index, q.story_text, q.story_text_en, q.point, q.level,
               q.check_type, q.accepted_patterns
        FROM submissions s
        JOIN questions q ON q.id = s.question_id
+       JOIN session_participants sp ON sp.id = s.participant_id
        WHERE s.participant_id = $1
-       ORDER BY q.order_index`,
+       ORDER BY order_index`,
       [participantId]
     );
   },

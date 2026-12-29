@@ -22,7 +22,7 @@
           <h2 class="rv-head__name">${esc(s.name || '—')}</h2>
           <div class="card-row__meta">
             <span class="mono">${esc(s.nim)}</span><span>${esc(t('common.kelas'))} ${esc(s.kelas || '—')}</span>
-            <span>${esc(t('common.variant'))} ${esc(s.variantIndex)}</span>${rv.statusPill(s.status)}
+            <span>${esc(s.isRandomSet ? t('common.variantRandom') : `${t('common.variant')} ${s.variantIndex}`)}</span>${rv.statusPill(s.status)}
           </div>
         </div>
       </div>

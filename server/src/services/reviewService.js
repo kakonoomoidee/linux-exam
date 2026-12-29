@@ -37,6 +37,7 @@ async function loadSessionContext(sessionId) {
   return {
     session,
     participants,
+    questionBank: questions,
     questionsByVariant: groupBy(questions, (q) => q.variant_index),
     subsByParticipant: groupBy(submissions, (s) => s.participant_id),
     cmdsByParticipant: groupBy(commands, (c) => c.participant_id),
@@ -44,7 +45,9 @@ async function loadSessionContext(sessionId) {
 }
 
 function analyzeParticipant(ctx, participant) {
-  const questions = ctx.questionsByVariant.get(participant.variant_index) || [];
+  const questions = participant.question_ids
+    ? Question.inSetOrder(ctx.questionBank, participant.question_ids)
+    : ctx.questionsByVariant.get(participant.variant_index) || [];
   const subs = ctx.subsByParticipant.get(participant.id) || [];
   const commands = ctx.cmdsByParticipant.get(participant.id) || [];
   const rows = questions.map((question) => {
@@ -98,7 +101,7 @@ async function listSessions() {
 
 function studentRow(a) {
   const { id, nim, name, kelas, variant_index: variantIndex, container_status: containerStatus } = a.participant;
-  return { participantId: id, nim, name, kelas, variantIndex, containerStatus, ...a.scores,
+  return { participantId: id, nim, name, kelas, variantIndex, isRandomSet: Boolean(a.participant.question_ids), containerStatus, ...a.scores,
     questionCount: a.rows.length, nearMissCount: a.nearMissCount, nearMissPending: a.nearMissPending };
 }
 
@@ -143,9 +146,9 @@ async function participantDetail(participantId) {
 async function findParticipantQuestion(participantId, questionId) {
   const participant = await Session.getParticipant(participantId);
   if (!participant) throw new ReviewNotFoundError('Peserta tidak ditemukan');
-  // Only the participant's own variant + UCP: anything else would add a stray
+  // Only the participant's own questions: anything else would add a stray
   // submission row that inflates their total.
-  const questions = await Question.listForVariantIndex(participant.variant_index, participant.ucp);
+  const questions = await Question.listForParticipant(participant);
   const question = questions.find((q) => String(q.id) === String(questionId));
   if (!question) throw new ReviewNotFoundError('Soal tidak ditemukan untuk peserta ini');
   return { participant, question };
