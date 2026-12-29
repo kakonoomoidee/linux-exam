@@ -35,7 +35,7 @@
         <div class="card-row__meta">
           <span class="mono">${esc(s.nim)}</span>
           <span>${esc(t('common.kelas'))} ${esc(s.kelas || '—')}</span>
-          <span>${esc(t('common.variant'))} ${esc(s.variantIndex)}</span>
+          <span>${esc(s.isRandomSet ? t('common.variantRandom') : `${t('common.variant')} ${s.variantIndex}`)}</span>
         </div>
       </div>
       <div class="card-row__aside rv-aside">

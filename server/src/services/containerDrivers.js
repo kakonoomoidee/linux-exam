@@ -31,6 +31,8 @@ class DockerDriver {
         Memory: config.containerMemoryMb * 1024 * 1024,
         NanoCpus: Math.round(config.containerCpus * 1e9),
         PidsLimit: config.containerPidsLimit,
+        // lets the student's group ping without any capability
+        Sysctls: { 'net.ipv4.ping_group_range': '1000 1000' },
         // internal-only network: no internet, but can still reach `app`
         // for grading callbacks (see docker-compose.yml). NOT 'none' —
         // that would also block the callback the whole grading pipeline

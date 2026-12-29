@@ -5,6 +5,7 @@
   "common.nim": "Student ID",
   "common.name": "Name",
   "common.variant": "Variant",
+  "common.variantRandom": "Random set",
   "common.points": "{n} pts",
   "common.minutes": "{n} min",
   "common.questionN": "Question {n}",

@@ -21,6 +21,7 @@ const DETAIL_HEADERS = [
 ];
 
 const byNim = (a, b) => String(a.participant.nim).localeCompare(String(b.participant.nim));
+const variantCell = (p) => (p.question_ids ? 'Acak' : p.variant_index);
 const maxOrder = (analyses) => Math.max(0, ...analyses.flatMap((a) => a.rows.map((r) => r.question.order_index)));
 
 function formatDateTime(value) {
@@ -51,7 +52,7 @@ function summaryTable(analyses) {
     'Skor auto total', 'Skor final total', 'Skor maksimum', 'Nilai akhir (0-100)', 'Status koreksi'];
   const rows = [...analyses].sort(byNim).map((a, i) => {
     const byOrder = new Map(a.rows.map((r) => [r.question.order_index, effectiveScore(r.submission)]));
-    return [i + 1, a.participant.nim, a.participant.name || '', a.participant.kelas || '', a.participant.variant_index,
+    return [i + 1, a.participant.nim, a.participant.name || '', a.participant.kelas || '', variantCell(a.participant),
       ...Array.from({ length: questionCount }, (_, q) => (byOrder.has(q + 1) ? byOrder.get(q + 1) : '')),
       a.scores.autoTotal, a.scores.finalTotal, a.scores.maxTotal, a.scores.finalGrade, STATUS_TEXT[a.scores.status]];
   });
@@ -70,7 +71,7 @@ function detailTable(analyses) {
     const commandsById = new Map(a.commands.map((c) => [c.id, c]));
     for (const r of a.rows) {
       const sub = r.submission;
-      rows.push([a.participant.nim, a.participant.name || '', a.participant.kelas || '', a.participant.variant_index,
+      rows.push([a.participant.nim, a.participant.name || '', a.participant.kelas || '', variantCell(a.participant),
         r.question.order_index, r.question.id, r.question.point, gradedCommand(r, commandsById),
         sub?.auto_result || 'unmatched', Number(sub?.auto_score ?? 0),
         isReviewed(sub) ? percentForScore(sub.final_score, r.question.point) : '', effectiveScore(sub),

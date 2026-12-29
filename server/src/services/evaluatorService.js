@@ -10,7 +10,7 @@ function normalizeCommand(raw) {
     .trim()
     .replace(/\s+/g, ' ')       // collapse repeated spaces/tabs
     .replace(/["']/g, '')        // drop quote characters
-    .replace(/\.\//g, '');       // "./file" -> "file" (harmless leading ./)
+    .replace(/(?<!\.)\.\//g, ''); // "./file" -> "file"; "../" must stay, it is another directory
 }
 
 /**
