@@ -46,7 +46,7 @@ async function loadGradesTable() {
 
   // same file as Review Nilai's export (shared grade calculation, see gradeService)
   document.getElementById('grades-export-csv-link').href =
-    `${API}/admin/grading/sessions/${sessionId}/export.csv?token=${adminToken}`;
+    `${API}/admin/grading/sessions/${encodeURIComponent(sessionId)}/export.csv?token=${encodeURIComponent(adminToken)}`;
 
   const table = document.getElementById('grades-table');
   table.innerHTML = gSkeleton(3);
