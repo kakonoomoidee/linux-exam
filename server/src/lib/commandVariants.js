@@ -18,6 +18,7 @@ const REASON = Object.freeze({
 
 const OPERATOR_RE = /\s*(\|\||&&|>>|\||;|>|<)\s*/g;
 const PAGER_LIKE = new Set(['less', 'more', 'head', 'tail', 'grep', 'wc', 'sort', 'uniq']);
+const NOT_A_FILE = new Set(['|', ';', '&', '<', '>', '-']); // first character of an operator or a flag
 const MAX_FLAG_PERMUTE = 4; // -abcd -> 24 orders; longer groups are only sorted
 const HOME_PREFIX_RE = /^(?:\$HOME|\$\{HOME\}|\/home\/[^/\s]+|\/root)\//;
 
@@ -79,8 +80,10 @@ function equivalentVariants(cmd) {
   const out = [];
   const catPipe = /^cat\s+(\S+)\s*\|\s*(\S+)(.*)$/.exec(cmd); // cat f | less -> less f
   if (catPipe) out.push(`${catPipe[2]}${catPipe[3]} ${catPipe[1]}`.replace(/\s+/g, ' ').trim());
-  const direct = /^(\S+)((?:\s+-\S+)*)\s+([^\s|;&<>-]\S*)$/.exec(cmd); // less f -> cat f | less
-  if (direct && PAGER_LIKE.has(direct[1])) out.push(`cat ${direct[3]} | ${direct[1]}${direct[2]}`);
+  const words = tokens(cmd); // less f -> cat f | less
+  const file = words.pop();
+  const isPlainCall = words.slice(1).every((w) => w.startsWith('-')) && !NOT_A_FILE.has(file?.[0]);
+  if (PAGER_LIKE.has(words[0]) && isPlainCall) out.push(`cat ${file} | ${join(words)}`);
   out.push(cmd.replace(/^ls\s+-[a-zA-Z]+\s*\|/, 'ls |')); // ls -l | grep x -> ls | grep x
   out.push(cmd.replace(/^(\S+)((?:\s+-[a-zA-Z]+)+)(?=\s|$)/, '$1')); // ls -l Music -> ls Music (extra flags)
   out.push(cmd.replace(/grep\s+(-\S+\s+)?\\?\.?\*?\.?(\w+)\$?$/, 'grep $1$2').replace(/\s+/g, ' ')); // grep \.txt$ -> grep txt
