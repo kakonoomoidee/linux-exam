@@ -6,14 +6,36 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bash coreutils util-linux findutils grep sed gawk \
     net-tools iproute2 nano vim-tiny curl ca-certificates \
     passwd sudo cron less tree \
+    bzip2 zip psmisc file iputils-ping locate \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -m -s /bin/bash mahasiswa
+RUN useradd -m -u 1000 -s /bin/bash mahasiswa
 
 # sample exam fixtures — replace/extend per soal cerita content
 RUN echo "20220140055,Budi Santoso,Teknologi Informasi\n20220140056,Siti Aminah,Teknologi Informasi" \
     > /home/mahasiswa/mahasiswa.txt \
     && chown mahasiswa:mahasiswa /home/mahasiswa/mahasiswa.txt
+
+# What the question bank expects to exist. Only a command that exits 0 is graded,
+# so a correct answer on a missing folder or file would score nothing.
+RUN cd /home/mahasiswa \
+    && mkdir -p Desktop Documents Downloads Music Pictures /etc/udev \
+    && echo "udev_log=err" > /etc/udev/udev.conf \
+    && echo "Latihan ujian praktikum Linux" > README \
+    && printf '#!/bin/bash\necho "UCPTekser berhasil dijalankan"\n' > UCPTekser.sh \
+    && chmod 755 UCPTekser.sh \
+    && chown -R mahasiswa:mahasiswa /home/mahasiswa
+
+# Student containers drop all capabilities, and the kernel refuses to run a binary
+# that carries one. ping works without it through unprivileged ICMP sockets
+# (ping_group_range in containerDrivers.js).
+RUN cp /usr/bin/ping /usr/bin/ping.nocap && mv /usr/bin/ping.nocap /usr/bin/ping
+
+# `locate` reads a prebuilt index; no cron runs in the container.
+RUN updatedb
+
+# `find /etc -name passwd` exits 1 on one unreadable (empty) directory.
+RUN chmod 755 /etc/ssl/private
 
 COPY bashrc-hook.sh /etc/profile.d/tekser-hook.sh
 RUN chmod +x /etc/profile.d/tekser-hook.sh
