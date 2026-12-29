@@ -3,6 +3,7 @@ const buildApp = require('../../src/app');
 const db = require('../../src/db/connection');
 const Session = require('../../src/models/Session');
 const Question = require('../../src/models/Question');
+const containerService = require('../../src/services/containerService');
 const examService = require('../../src/services/examService');
 const reviewService = require('../../src/services/reviewService');
 const timerService = require('../../src/services/timerService');
@@ -79,6 +80,19 @@ test('a student added after the start gets a set when they join', async () => {
   const { participant } = await addStudent(7);
   await examService.provisionOne(await Session.getParticipant(participant.id), await Session.findById(session.id));
   expect((await Session.getParticipant(participant.id)).question_ids).toHaveLength(5);
+});
+
+test('setup scripts of the assigned questions run, and a failing one does not block the student', async () => {
+  const run = jest.spyOn(containerService, 'runSetupScript').mockRejectedValue(new Error('boom'));
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await db.run("UPDATE questions SET setup_script = 'mkdir -p ~/UCP' WHERE level = 'hard'");
+  const { participant } = await addStudent(5);
+  await examService.startSession(session.id);
+  await examService.provisionOne(await Session.getParticipant(participant.id), await Session.findById(session.id));
+  expect(run.mock.calls.map(([, script]) => script)).toEqual(['mkdir -p ~/UCP']);
+  expect((await Session.getParticipant(participant.id)).container_status).toBe('active');
+  run.mockRestore();
+  log.mockRestore();
 });
 
 test('older sessions without a stored set keep the NIM packet', async () => {

@@ -63,6 +63,12 @@ async function runStateChecker(containerId, script) {
   return lastLine === 'PASS';
 }
 
+/** Prepares the container for one question. */
+async function runSetupScript(containerId, script) {
+  const { exitCode, output } = await withTimeout(driver.exec(containerId, script), 10000, 'setup script exec');
+  if (exitCode !== 0) throw new Error(`setup script exited ${exitCode}: ${output.trim()}`);
+}
+
 async function teardownParticipant(participant) {
   // container_id is the reliable handle; fall back to the deterministic name
   // (tekser-<session_token>, see DockerDriver.create) so a container orphaned
@@ -86,6 +92,7 @@ async function attachInteractive(containerId) {
 module.exports = {
   provisionParticipant,
   runStateChecker,
+  runSetupScript,
   teardownParticipant,
   attachInteractive,
 };

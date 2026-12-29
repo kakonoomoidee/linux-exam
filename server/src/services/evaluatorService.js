@@ -33,12 +33,20 @@ function matchesAnyPattern(normalizedCmd, patterns) {
 }
 
 /**
+ * `find /` exits 1 for a student even when it finds the file, because some system
+ * folders are not readable. Every other command must exit 0.
+ */
+function isGradableExit(normalizedCmd, exitCode) {
+  return exitCode === 0 || (exitCode === 1 && normalizedCmd.startsWith('find '));
+}
+
+/**
  * Given one command log line + a list of not-yet-solved questions for this variant,
  * returns the first question it solves (command_match / both check_type), or null.
  * Caller is responsible for state_check-only questions (evaluated at session end).
  */
 function evaluateCommandAgainstQuestions(normalizedCmd, exitCode, candidateQuestions) {
-  if (exitCode !== 0) return null; // failed commands never award points
+  if (!isGradableExit(normalizedCmd, exitCode)) return null; // failed commands never award points
 
   for (const q of candidateQuestions) {
     if (q.check_type === 'state_check') continue; // handled separately at end-of-session

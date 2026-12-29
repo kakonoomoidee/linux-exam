@@ -104,6 +104,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_join_code ON sessions(join_code) 
 ALTER TABLE sessions  ADD COLUMN IF NOT EXISTS ucp SMALLINT NOT NULL DEFAULT 1; -- 1 | 2
 ALTER TABLE questions ADD COLUMN IF NOT EXISTS ucp SMALLINT NOT NULL DEFAULT 1; -- 1 | 2
 
+-- Optional bash run in the student's container before they start, for a question that
+-- needs something to exist (e.g. the folder they must delete). NULL = nothing to prepare.
+ALTER TABLE questions ADD COLUMN IF NOT EXISTS setup_script TEXT;
+
 -- Random question set per participant, in display order (see questionPickService.js).
 -- NULL = the fixed packet of variant_index, which is how older sessions stay as they were.
 ALTER TABLE session_participants ADD COLUMN IF NOT EXISTS question_ids INTEGER[];
