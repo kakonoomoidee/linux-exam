@@ -89,7 +89,7 @@ function renderGradesTable() {
     }
     const meta = [
       `<span class="mono">${escHtml(r.nim)}</span>`,
-      `<span>${t('common.variant')} ${r.variant_index}</span>`,
+      `<span>${r.is_random_set ? t('common.variantRandom') : `${t('common.variant')} ${r.variant_index}`}</span>`,
     ].join('');
     html += `<div class="card-row">
       ${window.ui.avatarHtml(r.name || r.nim)}

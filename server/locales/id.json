@@ -5,6 +5,7 @@
   "common.nim": "NIM",
   "common.name": "Nama",
   "common.variant": "Variant",
+  "common.variantRandom": "Soal acak",
   "common.points": "{n} poin",
   "common.minutes": "{n} menit",
   "common.questionN": "Soal {n}",

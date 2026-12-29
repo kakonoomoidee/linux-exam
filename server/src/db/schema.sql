@@ -104,6 +104,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_join_code ON sessions(join_code) 
 ALTER TABLE sessions  ADD COLUMN IF NOT EXISTS ucp SMALLINT NOT NULL DEFAULT 1; -- 1 | 2
 ALTER TABLE questions ADD COLUMN IF NOT EXISTS ucp SMALLINT NOT NULL DEFAULT 1; -- 1 | 2
 
+-- Random question set per participant, in display order (see questionPickService.js).
+-- NULL = the fixed packet of variant_index, which is how older sessions stay as they were.
+ALTER TABLE session_participants ADD COLUMN IF NOT EXISTS question_ids INTEGER[];
+
 CREATE INDEX IF NOT EXISTS idx_cmdlog_participant ON command_logs(participant_id, question_id);
 CREATE INDEX IF NOT EXISTS idx_submissions_participant ON submissions(participant_id);
 CREATE INDEX IF NOT EXISTS idx_participants_session ON session_participants(session_id);

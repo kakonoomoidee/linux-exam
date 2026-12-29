@@ -82,6 +82,7 @@ router.get('/sessions/:sessionId/grades', async (req, res) => {
         name: p.name,
         kelas: p.kelas,
         variant_index: p.variant_index,
+        is_random_set: Boolean(p.question_ids),
         container_status: p.container_status,
         solvedCount,
         totalQuestions: submissions.length,

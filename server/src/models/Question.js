@@ -26,6 +26,31 @@ const Question = {
     );
   },
 
+  /**
+   * The questions one participant is graded on: their random set, or the NIM packet
+   * when they have none. Every per-participant caller must use this.
+   */
+  async listForParticipant(participant) {
+    if (!participant.question_ids) {
+      return Question.listForVariantIndex(participant.variant_index, participant.ucp);
+    }
+    const rows = await db.all(
+      `SELECT q.*, qv.variant_index FROM questions q
+       JOIN question_variants qv ON qv.id = q.variant_id
+       WHERE q.id = ANY($1::int[])`,
+      [participant.question_ids]
+    );
+    return Question.inSetOrder(rows, participant.question_ids);
+  },
+
+  /** Renumbers a random set 1..N for the student; bank_order_index keeps the bank's own number. */
+  inSetOrder(questions, ids) {
+    const byId = new Map(questions.map((q) => [q.id, q]));
+    return ids
+      .map((id, i) => byId.has(id) && { ...byId.get(id), order_index: i + 1, bank_order_index: byId.get(id).order_index })
+      .filter(Boolean);
+  },
+
   findById(id) {
     return db.get('SELECT * FROM questions WHERE id = $1', [id]);
   },

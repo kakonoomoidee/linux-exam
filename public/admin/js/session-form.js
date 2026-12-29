@@ -98,7 +98,7 @@
       : '';
     const meta = [
       `<span class="mono">${esc(p.nim)}</span>`,
-      `<span>${t('common.variant')} ${p.variant_index}</span>`,
+      `<span>${p.question_ids ? t('common.variantRandom') : `${t('common.variant')} ${p.variant_index}`}</span>`,
       p.kelas ? `<span>${esc(p.kelas)}</span>` : '',
     ].filter(Boolean).join('');
     // live read-only screen mirror — only while the container is up

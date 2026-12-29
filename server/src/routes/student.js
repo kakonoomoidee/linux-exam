@@ -152,7 +152,7 @@ router.get('/me/active-participant', async (req, res) => {
   // the client just keeps polling — same mechanism as the "waiting" screen.
   if (!participant) return res.status(404).json({ error: 'Tidak ada sesi aktif' });
 
-  const questions = (await Question.listForVariantIndex(participant.variant_index, participant.ucp)).map((q) => ({
+  const questions = (await Question.listForParticipant(participant)).map((q) => ({
     id: q.id,
     order_index: q.order_index,
     story_text: q.story_text, // kept for back-compat; = the Indonesian version

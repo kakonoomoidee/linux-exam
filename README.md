@@ -7,8 +7,10 @@ dosen kasih nilai parsial (0/25/50/75/100%).
 
 ## Cara kerja singkat
 
-1. Admin bikin sesi, upload daftar NIM peserta. Variant soal (0-9) otomatis
-   ditentukan dari digit terakhir NIM.
+1. Admin bikin sesi, upload daftar NIM peserta. Pas ujian dimulai, tiap
+   peserta dapet soal acak dari bank soal UCP itu. Jumlah soal per level sama
+   kayak paket variant-nya (0-9, dari digit terakhir NIM), dan kombinasinya beda
+   tiap peserta selama bank soalnya cukup. Sesi lama tetap pakai paket variant.
 2. Admin klik **Mulai Ujian** → timer sesi mulai jalan (`started_at + durasi`,
    satu deadline buat semua peserta). Tiap peserta dapet container Docker
    sendiri (isolated, no internet, resource-limited) pas mereka submit join

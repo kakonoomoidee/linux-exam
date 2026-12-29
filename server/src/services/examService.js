@@ -3,6 +3,7 @@ const Question = require('../models/Question');
 const { Submission } = require('../models/Submission');
 const containerService = require('./containerService');
 const timerService = require('./timerService');
+const questionPickService = require('./questionPickService');
 const { closeWatch } = require('../sockets/terminalSocket');
 
 let io = null; // set by sockets/index.js at boot to avoid a require cycle
@@ -55,6 +56,7 @@ async function endSessionExam(sessionId) {
  * exam clock does NOT start here — it's already running session-wide.
  */
 async function provisionOne(participant, session) {
+  if (!participant.question_ids) await questionPickService.assignForSession(session); // added after Start
   const updated = await containerService.provisionParticipant(participant, session.duration_minutes);
   if (updated.container_status === 'active') {
     ensureSessionTimer(session); // self-heals if the session timer was lost to a restart
@@ -70,6 +72,7 @@ async function provisionOne(participant, session) {
 }
 
 async function startSession(sessionId) {
+  await questionPickService.assignForSession(await Session.findById(sessionId));
   await Session.markRunning(sessionId); // stamps started_at = now()
   await Session.ensureJoinCode(sessionId); // students provision themselves via POST /me/join
   const session = await Session.findById(sessionId);
@@ -94,7 +97,7 @@ async function endParticipant(participantId) {
   // (or the "10 minutes is up" guarantee) waits on.
   await Session.updateParticipant(participant.id, { container_status: 'ending' });
 
-  const questions = await Question.listForVariantIndex(participant.variant_index, participant.ucp);
+  const questions = await Question.listForParticipant(participant);
 
   // run any state_check / both questions' final validation before destroying the container
   for (const q of questions) {

@@ -72,6 +72,14 @@ const Session = {
     );
   },
 
+  /** Set once: a second start or a late join never changes a student's questions. */
+  setQuestionIds(participantId, questionIds) {
+    return db.run(
+      'UPDATE session_participants SET question_ids = $1::int[] WHERE id = $2 AND question_ids IS NULL RETURNING *',
+      [questionIds, participantId]
+    );
+  },
+
   listParticipants(sessionId) {
     return db.all(
       `SELECT sp.*, u.nim, u.name, u.kelas, s.ucp
